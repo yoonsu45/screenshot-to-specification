@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { BusFront, Car, ChevronDown, ExternalLink, MapPinned, Navigation, TrainFront } from "lucide-react";
+import { BusFront, Car, ChevronDown, ExternalLink, MapPinned, Navigation, RotateCcw, TrainFront } from "lucide-react";
 import { FacilityPicker } from "@/components/app/FacilityPicker";
 import { VenueParkingGuide } from "@/components/app/VenueParkingGuide";
 import { KakaoLocationMap } from "@/components/app/KakaoLocationMap";
@@ -64,6 +64,7 @@ function Directions() {
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState<string | null>(null);
+  const [routeRequested, setRouteRequested] = useState(false);
   const mapRef = useRef<HTMLElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const guide = transitGuides.find((g) => g.anchor === base || g.aliases?.includes(base));
@@ -80,9 +81,11 @@ function Directions() {
     setRoute(null);
     setRouteError(null);
     setRouteLoading(false);
+    setRouteRequested(false);
   }, [base, mode, mapLocation?.latitude, mapLocation?.longitude]);
 
   function findRoute() {
+    setRouteRequested(true);
     if (!guide || !navigator.geolocation) { setRouteError("현재 위치를 사용할 수 없습니다."); return; }
     const generation = ++routeGeneration.current;
     setRouteError(null);
@@ -97,6 +100,14 @@ function Directions() {
       } catch { if (generation === routeGeneration.current) setRouteError("길찾기를 불러오지 못했습니다. 다시 시도해 주세요."); }
       finally { if (generation === routeGeneration.current) setRouteLoading(false); }
     }, () => { if (generation === routeGeneration.current) { setRouteLoading(false); setRouteError("현재 위치를 확인하지 못했습니다. 기기의 위치 권한을 확인해 주세요."); } }, { timeout: 10000, maximumAge: 30000 });
+  }
+
+  function resetRouteView() {
+    routeGeneration.current += 1;
+    setRoute(null);
+    setRouteError(null);
+    setRouteLoading(false);
+    setRouteRequested(false);
   }
 
   return (
@@ -140,6 +151,7 @@ function Directions() {
             <KakaoLocationMap latitude={mapLocation?.latitude ?? venueProfile?.latitude ?? guide.latitude} longitude={mapLocation?.longitude ?? venueProfile?.longitude ?? guide.longitude} name={mapLocation?.name ?? base} fallbackUrl={mapUrl} routePoints={route?.status === "ok" ? route.points : undefined} />
           </div>
           {(routeError || route) && <div className="space-y-2 border-t border-border p-4 text-sm" aria-live="polite">{routeError ? <p>{routeError}</p> : route?.status === "ok" ? <><p className="font-bold">약 {Math.ceil(route.duration / 60)}분 · {(route.distance / 1000).toFixed(1)}km</p>{route.steps.length > 0 && <ol className="list-inside list-decimal space-y-1 text-xs">{route.steps.map((step, index) => <li key={index}>{step}</li>)}</ol>}{route.points.length < 2 && <p className="text-xs">경로 선을 표시할 수 없습니다.</p>}</> : <p>{route?.status === "missing_key" ? "길찾기 연결을 준비 중입니다." : route?.status === "no_route" ? "이 경로를 찾지 못했습니다." : "길찾기 정보를 불러오지 못했습니다."}</p>}</div>}
+          {routeRequested && <button type="button" onClick={resetRouteView} className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-xs font-bold text-primary"><RotateCcw className="h-3.5 w-3.5" /> 위치 지도 다시 보기</button>}
           {mapLocation && <button type="button" onClick={() => { setSelectedStopId(null); setSelectedStation(null); setSelectedParking(null); }} className="w-full border-t border-border py-2 text-xs font-bold text-primary">공연장 위치로 돌아가기</button>}
         </section>
       )}
@@ -147,7 +159,7 @@ function Directions() {
         {(["public", "car"] as const).map((m) => (
           <button
             key={m}
-            onClick={() => { setMode(m); setSelectedParking(null); setSelectedStation(null); setSelectedStopId(null); setRoute(null); setRouteError(null); }}
+            onClick={() => { setMode(m); setSelectedParking(null); setSelectedStation(null); setSelectedStopId(null); resetRouteView(); }}
             className={`rounded-full py-2.5 text-sm font-bold ${mode === m ? "bg-primary text-primary-foreground" : "text-secondary-foreground"}`}
           >
             {m === "public" ? "대중교통 이용" : "승용차 이용"}
@@ -201,8 +213,7 @@ function Directions() {
           setSelectedStopId(null);
           setSelectedStation(null);
           setSelectedParking(null);
-          setRoute(null);
-          setRouteError(null);
+          resetRouteView();
           setMode("public");
           setPickerOpen(false);
         }}
