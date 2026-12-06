@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, CalendarSync, ChevronLeft, ChevronRight } from "lucide-react";
 import type { EventCategory, ParkEvent } from "@/data/events";
 import { EventCard } from "@/components/app/EventCard";
 import {
@@ -54,36 +54,36 @@ export function EventCalendar({ events, showFacility, referenceDate }: Props) {
         className="overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-card"
         aria-label="다가오는 행사 달력"
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => moveMonth(-1)}
-            aria-label="이전 달"
-            className="grid h-10 w-10 place-items-center rounded-full text-primary transition hover:bg-secondary"
-          >
-            <ChevronLeft className="h-6 w-6" />
-          </button>
-          <div className="flex min-w-0 items-center gap-2">
-            <h2 className="flex items-center gap-1.5 whitespace-nowrap text-lg font-black text-primary sm:gap-2 sm:text-2xl">
+        <div className="px-4 py-4 sm:px-6">
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => moveMonth(-1)}
+              aria-label="이전 달"
+              className="grid h-10 w-10 place-items-center rounded-full text-primary transition hover:bg-secondary"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+            <h2 className="flex items-center gap-1.5 whitespace-nowrap text-xl font-black text-primary sm:gap-2 sm:text-2xl">
               <CalendarDays className="h-5 w-5 shrink-0 text-brand-orange" />
               {month.getFullYear()}년 {month.getMonth() + 1}월
             </h2>
             <button
               type="button"
-              onClick={showToday}
-              aria-label="오늘 날짜 보기"
-              className="shrink-0 rounded-full bg-secondary px-2.5 py-1.5 text-xs font-extrabold text-primary transition hover:bg-primary hover:text-primary-foreground"
+              onClick={() => moveMonth(1)}
+              aria-label="다음 달"
+              className="grid h-10 w-10 place-items-center rounded-full text-primary transition hover:bg-secondary"
             >
-              오늘
+              <ChevronRight className="h-6 w-6" />
             </button>
           </div>
           <button
             type="button"
-            onClick={() => moveMonth(1)}
-            aria-label="다음 달"
-            className="grid h-10 w-10 place-items-center rounded-full text-primary transition hover:bg-secondary"
+            onClick={showToday}
+            className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-secondary px-3 py-2 text-xs font-extrabold text-primary transition hover:bg-primary hover:text-primary-foreground sm:text-sm"
           >
-            <ChevronRight className="h-6 w-6" />
+            <CalendarSync className="h-4 w-4" />
+            오늘 날짜로 돌아가기
           </button>
         </div>
 

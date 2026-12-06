@@ -35,7 +35,7 @@ describe("행사 달력", () => {
     fireEvent.click(screen.getByRole("button", { name: "다음 달" }));
     expect(screen.getByRole("heading", { name: "2026년 12월" })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "오늘 날짜 보기" }));
+    fireEvent.click(screen.getByRole("button", { name: "오늘 날짜로 돌아가기" }));
     expect(screen.getByRole("heading", { name: "2026년 11월" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "11월 12일, 행사 1개" })).toHaveClass("ring-2");
   });
