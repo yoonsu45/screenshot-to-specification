@@ -43,6 +43,11 @@ export function EventCalendar({ events, showFacility, referenceDate }: Props) {
     setSelectedDate(toDateKey(next));
   }
 
+  function showToday() {
+    setMonth(monthFromDateKey(todayDate));
+    setSelectedDate(todayDate);
+  }
+
   return (
     <>
       <section
@@ -58,10 +63,20 @@ export function EventCalendar({ events, showFacility, referenceDate }: Props) {
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
-          <h2 className="flex items-center gap-2 text-xl font-black text-primary sm:text-2xl">
-            <CalendarDays className="h-5 w-5 text-brand-orange" />
-            {month.getFullYear()}년 {month.getMonth() + 1}월
-          </h2>
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="flex items-center gap-1.5 whitespace-nowrap text-lg font-black text-primary sm:gap-2 sm:text-2xl">
+              <CalendarDays className="h-5 w-5 shrink-0 text-brand-orange" />
+              {month.getFullYear()}년 {month.getMonth() + 1}월
+            </h2>
+            <button
+              type="button"
+              onClick={showToday}
+              aria-label="오늘 날짜 보기"
+              className="shrink-0 rounded-full bg-secondary px-2.5 py-1.5 text-xs font-extrabold text-primary transition hover:bg-primary hover:text-primary-foreground"
+            >
+              오늘
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => moveMonth(1)}

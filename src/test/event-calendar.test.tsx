@@ -29,6 +29,17 @@ describe("행사 달력", () => {
     expect(screen.getByRole("button", { name: "12월 6일" })).toBeInTheDocument();
   });
 
+  it("오늘 날짜 보기 버튼으로 현재 달과 오늘 선택 상태로 돌아간다", () => {
+    render(<EventCalendar events={[event]} referenceDate={novemberReferenceDate} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "다음 달" }));
+    expect(screen.getByRole("heading", { name: "2026년 12월" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "오늘 날짜 보기" }));
+    expect(screen.getByRole("heading", { name: "2026년 11월" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "11월 12일, 행사 1개" })).toHaveClass("ring-2");
+  });
+
   it("현재 달의 마지막 날짜가 포함된 주까지만 표시한다", () => {
     render(<EventCalendar events={[event]} referenceDate={novemberReferenceDate} />);
 
