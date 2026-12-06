@@ -13,23 +13,22 @@ import {
 type Props = {
   events: ParkEvent[];
   showFacility?: boolean;
+  referenceDate?: Date;
 };
 
-export function EventCalendar({ events, showFacility }: Props) {
-  const firstEventDate = events[0]?.startDate ?? toDateKey(new Date());
-  const [month, setMonth] = useState(() => monthFromDateKey(firstEventDate));
-  const [selectedDate, setSelectedDate] = useState(firstEventDate);
+export function EventCalendar({ events, showFacility, referenceDate }: Props) {
+  const todayDate = toKoreaDateKey(referenceDate ?? new Date());
+  const [month, setMonth] = useState(() => monthFromDateKey(todayDate));
+  const [selectedDate, setSelectedDate] = useState(todayDate);
   const [dayDialogOpen, setDayDialogOpen] = useState(false);
   const eventKey = events
     .map((event) => `${event.id}:${event.category}:${event.startDate}:${event.endDate ?? ""}`)
     .join("|");
 
   useEffect(() => {
-    const nextDate = events[0]?.startDate;
-    if (!nextDate) return;
-    setMonth(monthFromDateKey(nextDate));
-    setSelectedDate(nextDate);
-  }, [eventKey]);
+    setMonth(monthFromDateKey(todayDate));
+    setSelectedDate(todayDate);
+  }, [eventKey, todayDate]);
 
   const calendarDays = useMemo(() => buildCalendarDays(month), [month]);
   const visibleCategories = useMemo(
@@ -247,6 +246,17 @@ function buildCalendarDays(month: Date) {
 
 function toDateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function toKoreaDateKey(date: Date) {
+  const parts = new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values["year"]}-${values["month"]}-${values["day"]}`;
 }
 
 function isEventOnDate(event: ParkEvent, dateKey: string) {
